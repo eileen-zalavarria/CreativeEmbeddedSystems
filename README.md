@@ -4,6 +4,7 @@ Links to blog posts for each project:
 - Module 1 Generative Art: https://sideways-danthus-922.notion.site/Module-1-Art-Installation-Blog-3f3cf4070bd98008b7c8d9451a395e77?source=copy_link
 - Module 2 Interactive Devices: https://app.notion.com/p/Module-2-Interactive-Devices-Project-408cf4070bd98090b96ddb3b5c5e1255?source=copy_link
 - Module 3 Color Lab: https://app.notion.com/p/Module-3-Distributed-Communication-Partner-Project-41bcf4070bd9804b9d38db6e1c68d957?source=copy_link
+- Module 4 Weather Vane: 
 
 # Module 1 
 The project file includes an Arduino sketch of randomly generated multi-colored emoticons streaming across a black screen for an ESP32. The goal with this project was for my art piece to reference older internet chat culture, and evoke nostalgia associated with those times. Simply clone this sketch onto your device and load it in Arduino and connect your ESP32. 
@@ -88,3 +89,101 @@ Make sure `module3.ino` and `color_lab_background.h` are in the same folder. The
 - The host (player 0) picks a random target color and sends it to the other board
 - Each board sends its color value whenever it changes, and a backup message every second in case one gets lost
 - The screen gets drawn in memory first and then pushed all at once, which stopped the flickering issue we encountered
+  
+
+# Module 4: Weather Vane
+
+A desk weather vane stand that shows the current weather: a servo-horn rooster arrow points at raised icons (sun, cloud, rain, snow) on a 3D printed stand, and the ESP32 screen shows the temperature, precipitation probability, and a matching weather illustration with day and night versions.
+
+
+## Design Goals
+
+- **Show what you actually check the weather for.** Open-Meteo returns a lot of variables. This project hones in on temperature and whether it's sunny, cloudy, rainy or snowy.
+- **Pair a physical display with a digital one.** The servo arrow gives a quick read from across the room. The screen gives the numbers.
+- **Borrow from weather vane and weather app design elements.** The stand references a classic rooster weather vane. The screen art is loosely inspired from the Apple Weather app's background scenes, including the separate day and night looks.
+- **Handle in-between weather.** Partly cloudy weather, freezing rain, and hail point the arrow between two icons instead of forcing a single choice.
+
+## What You Need
+
+**Hardware**
+- ESP32 board with a built-in display (the one used in class)
+- Micro servo (SG90 or similar) with the horn it comes with
+- USB-C cable
+- 3D printer and filament
+- Printed image of a rooster (optional, glued onto the horn for detail)
+
+**Software**
+- Arduino IDE with ESP32 board support installed
+- Libraries: `WiFi`, `HTTPClient`, `ArduinoJson`, `ESP32Servo`, and the display library for your board (for example `TFT_eSPI`)
+
+## Build Instructions
+
+### 1. Print the parts
+### 1. Print the parts
+
+STL files are in `/models`.
+
+- **Stand (`stand.stl`)**: the class ESP32 stand with the right side extended to fit four raised icons (sun, cloud, raindrop, snowflake), spaced evenly so the arrow can point clearly at each one.
+- **Servo horn (`rooster_horn.stl`)**: an arrow with a rooster on top. It fits over the stock servo horn. A small cut on the underside keeps it from dragging across the face of the stand.
+
+Tip: parts look smaller in person than in CAD. Print a test horn first and scale up if needed.
+
+### 2. Assemble
+
+1. Seat the ESP32 in the stand with the screen facing out.
+2. Mount the servo in the stand so its shaft sits at the center of the icon arc.
+3. Wire the servo:
+   - Signal (orange/yellow) to `SERVO_PIN` in the code
+   - Power (red) to 5V
+   - Ground (brown/black) to GND
+4. Press the rooster horn onto the servo shaft. Glue the printed rooster image on top if you want extra detail.
+
+### 3. Configure the code
+
+Open `weather_vane.ino` and set:
+
+```cpp
+const char* ssid     = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// Your location for the Open-Meteo request
+const float LATITUDE  = 40.81;
+const float LONGITUDE = -73.96;
+```
+
+No API key is needed as Open-Meteo is free.
+
+### 4. Calibrate the servo angles
+
+Every print and servo mount is slightly different, so set the angle for each icon yourself. Upload the sketch, then adjust these until the arrow lines up with each icon:
+
+```cpp
+#define SUN_ANGLE   ...
+#define CLOUD_ANGLE ...
+#define RAIN_ANGLE  ...
+#define SNOW_ANGLE  ...
+```
+
+Moving the servo through a range of angles and noting which one hits each icon is the quickest way to do this.
+
+### 5. Upload and run
+
+Plug in the ESP32, pick your board and port in Arduino IDE, and upload. The screen shows the temperature and weather art, and the arrow swings to the current conditions.
+
+## How the Program Works
+
+The ESP32 pulls current conditions from Open-Meteo, including `weather_code` and `cloud_cover`. The code maps them to a servo angle:
+
+| Condition | Weather codes | Arrow points at |
+|---|---|---|
+| Clear, cloud cover 37.5% or less | 0 to 3 | Sun |
+| Partly cloudy, cloud cover 37.5% to 62.5% | 0 to 3 | Between sun and cloud |
+| Cloudy, cloud cover over 62.5% | 0 to 3 | Cloud |
+| Fog | 45, 48 | Cloud |
+| Drizzle, rain, showers, thunderstorm | 51 to 65, 80 to 82, 95 | Rain |
+| Freezing drizzle or rain, thunder with hail | 56, 57, 66, 67, 96, 99 | Between rain and snow |
+| Snow, snow grains, snow showers | 71 to 77, 85, 86 | Snow |
+| Anything unexpected | n/a | Cloud |
+
+Open-Meteo has no specific "sunny" code, so when there's no precipitation the code uses cloud cover to decide between sun, partly cloudy, and cloud.
+<img width="300" height="534" alt="demo" src="https://github.com/user-attachments/assets/bd1605db-0994-4d7e-8e06-1782441b170f" />
