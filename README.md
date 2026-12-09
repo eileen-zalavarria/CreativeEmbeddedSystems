@@ -119,12 +119,11 @@ A desk weather vane stand that shows the current weather: a servo-horn rooster a
 ## Build Instructions
 
 ### 1. Print the parts
-### 1. Print the parts
 
 STL files are in `/models`.
 
-- **Stand (`stand.stl`)**: the class ESP32 stand with the right side extended to fit four raised icons (sun, cloud, raindrop, snowflake), spaced evenly so the arrow can point clearly at each one.
-- **Servo horn (`rooster_horn.stl`)**: an arrow with a rooster on top. It fits over the stock servo horn. A small cut on the underside keeps it from dragging across the face of the stand.
+- **Stand (`standForEsp32.stl`)**: the class ESP32 stand with the right side extended to fit four raised icons (sun, cloud, raindrop, snowflake), spaced evenly so the arrow can point clearly at each one.
+- **Servo horn (`weather_vane.stl`)**: an arrow with a rooster on top. It fits over the stock servo horn. A small cut on the underside keeps it from dragging across the face of the stand.
 
 Tip: parts look smaller in person than in CAD. Print a test horn first and scale up if needed.
 
