@@ -4,7 +4,7 @@ Links to blog posts for each project:
 - Module 1 Generative Art: https://sideways-danthus-922.notion.site/Module-1-Art-Installation-Blog-3f3cf4070bd98008b7c8d9451a395e77?source=copy_link
 - Module 2 Interactive Devices: https://app.notion.com/p/Module-2-Interactive-Devices-Project-408cf4070bd98090b96ddb3b5c5e1255?source=copy_link
 - Module 3 Color Lab: https://app.notion.com/p/Module-3-Distributed-Communication-Partner-Project-41bcf4070bd9804b9d38db6e1c68d957?source=copy_link
-- Module 4 Weather Vane: 
+- Module 4 Weather Vane: https://app.notion.com/p/Module-4-Tangible-Notification-System-431cf4070bd980ac998cf9dd8933abf8?source=copy_link
 
 # Module 1 
 The project file includes an Arduino sketch of randomly generated multi-colored emoticons streaming across a black screen for an ESP32. The goal with this project was for my art piece to reference older internet chat culture, and evoke nostalgia associated with those times. Simply clone this sketch onto your device and load it in Arduino and connect your ESP32. 
@@ -186,4 +186,5 @@ The ESP32 pulls current conditions from Open-Meteo, including `weather_code` and
 | Anything unexpected | n/a | Cloud |
 
 Open-Meteo has no specific "sunny" code, so when there's no precipitation the code uses cloud cover to decide between sun, partly cloudy, and cloud.
+
 <img width="300" height="534" alt="demo" src="https://github.com/user-attachments/assets/bd1605db-0994-4d7e-8e06-1782441b170f" />
